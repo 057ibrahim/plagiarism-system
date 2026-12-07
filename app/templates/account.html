@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% set title = 'Account' %}
+{% block content %}
+<h1 class="page-title">Account</h1>
+<div class="cols">
+  <section class="panel">
+    <h2>Profile</h2>
+    <form method="post" class="stack">
+      <input type="hidden" name="_csrf" value="{{ csrf_token }}"><input type="hidden" name="action" value="profile">
+      <label>ID<input value="{{ g.user.username }}" disabled></label>
+      <label>Full name<input name="full_name" value="{{ g.user.full_name }}" required></label>
+      <label>Email<input name="email" type="email" value="{{ g.user.email or '' }}"></label>
+      <button class="btn" type="submit">Save profile</button>
+    </form>
+  </section>
+  <section class="panel">
+    <h2>Change password</h2>
+    <form method="post" class="stack">
+      <input type="hidden" name="_csrf" value="{{ csrf_token }}"><input type="hidden" name="action" value="password">
+      <label>Current password<input name="current" type="password" required autocomplete="current-password"></label>
+      <label>New password<input name="new" type="password" minlength="8" required autocomplete="new-password"></label>
+      <label>Confirm new password<input name="confirm" type="password" minlength="8" required autocomplete="new-password"></label>
+      <button class="btn primary" type="submit">Change password</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

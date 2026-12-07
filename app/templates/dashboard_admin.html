@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% set title = 'Dashboard' %}
+{% block content %}
+<h1 class="page-title">Dashboard</h1>
+<div class="stats">
+  <a class="stat" href="{{ url_for('admin.users', role='student') }}"><b>{{ stats.students }}</b><span>Students</span></a>
+  <a class="stat" href="{{ url_for('admin.users', role='lecturer') }}"><b>{{ stats.lecturers }}</b><span>Lecturers</span></a>
+  <a class="stat" href="{{ url_for('admin.departments') }}"><b>{{ stats.departments }}</b><span>Departments</span></a>
+  <a class="stat" href="{{ url_for('admin.courses') }}"><b>{{ stats.courses }}</b><span>Courses</span></a>
+  <a class="stat" href="{{ url_for('assign.assignments') }}"><b>{{ stats.assignments }}</b><span>Assignments</span></a>
+  <a class="stat" href="{{ url_for('assign.submissions') }}"><b>{{ stats.submissions }}</b><span>Submissions</span></a>
+  <a class="stat danger" href="{{ url_for('assign.submissions', filter='flagged') }}"><b>{{ stats.flagged }}</b><span>Flagged for similarity</span></a>
+  <a class="stat" href="{{ url_for('admin.settings_page') }}"><b>{{ stats.queue }}</b><span>In scan queue</span></a>
+</div>
+<section class="panel">
+  <h2>Latest submissions</h2>
+  {% with rows = recent, show_assignment = true %}{% include "_sub_table.html" %}{% endwith %}
+</section>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% set title = 'Assignment' %}
+{% block content %}
+<h1 class="page-title">{{ 'Edit assignment' if assignment else 'New assignment' }}</h1>
+{% if not courses %}
+  <div class="flash warn">You have no courses yet. Ask the administrator to assign a course to you.</div>
+{% endif %}
+<section class="panel narrow">
+<form method="post" enctype="multipart/form-data" class="stack">
+  <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+  {% set v = request.form if request.method == 'POST' else (assignment or {}) %}
+  <label>Course
+    <select name="course_id" required>
+      {% for c in courses %}<option value="{{ c.id }}" {% if (v.course_id|string) == c.id|string %}selected{% endif %}>{{ c.code }} · {{ c.title }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Title<input name="title" required value="{{ v.title or '' }}" placeholder="Assignment 3: Linked Lists"></label>
+  <label>Description<textarea name="description" rows="5" placeholder="What students need to do">{{ v.description or '' }}</textarea></label>
+  <label>Instructions file{% if assignment and assignment.instruction_name %} <span class="muted">(current: {{ assignment.instruction_name }}; upload to replace)</span>{% endif %}
+    <input type="file" name="instructions">
+  </label>
+  <p class="hint">Text in the instructions file (for example starter code) is not counted as copying.</p>
+  <div class="grid2">
+    <label>Deadline<input type="datetime-local" name="deadline" value="{{ (v.deadline or '')|replace(' ', 'T') }}"></label>
+    <label>Flag when similarity reaches (%)<input type="number" name="threshold" min="1" max="100" value="{{ v.threshold or settings.default_threshold }}"></label>
+  </div>
+  <label class="check"><input type="checkbox" name="allow_late" {% if v.allow_late and v.allow_late not in ('0', 0) %}checked{% endif %}> Accept submissions after the deadline (marked late)</label>
+  <label class="check"><input type="checkbox" name="show_feedback" {% if request.method == 'GET' and (not assignment or assignment.show_feedback) or request.method == 'POST' and request.form.show_feedback %}checked{% endif %}> Show students their similarity percentage</label>
+  <div class="row">
+    <button class="btn primary" type="submit">{{ 'Save changes' if assignment else 'Create assignment' }}</button>
+    <a class="btn" href="{{ url_for('assign.assignments') }}">Cancel</a>
+  </div>
+</form>
+</section>
+{% if assignment %}
+<section class="panel narrow danger-zone">
+  <h2>Delete assignment</h2>
+  <p class="muted">Removes the assignment, all its submissions and their match results.</p>
+  <form method="post" action="{{ url_for('assign.assignment_delete', aid=assignment.id) }}" data-confirm="Delete this assignment and all of its submissions?">
+    <input type="hidden" name="_csrf" value="{{ csrf_token }}"><button class="btn bad" type="submit">Delete assignment</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

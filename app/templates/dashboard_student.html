@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "macros.html" import status_badge, score_bar %}
+{% set title = 'Dashboard' %}
+{% block content %}
+<h1 class="page-title">Available assignments</h1>
+{% if not g.user.department_id %}
+  <div class="flash warn">Your account has no department yet, so no assignments are shown. Ask the administrator to set it.</div>
+{% endif %}
+<section class="panel">
+<div class="table-wrap">
+<table class="data">
+  <thead><tr><th>Assignment</th><th>Course</th><th>Deadline</th><th>Your submission</th><th>Status</th><th class="right"></th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    {% set closed = r.deadline and now > r.deadline and not r.allow_late %}
+    <tr>
+      <td><strong>{{ r.title }}</strong></td>
+      <td>{{ r.course_code }}<br><span class="muted">{{ r.course_title }}</span></td>
+      <td>{{ r.deadline or 'No deadline' }}{% if closed %}<br><span class="badge bad">Closed</span>{% endif %}</td>
+      <td>{% if r.sub_id %}{{ r.submitted_at|dt }}{% else %}<span class="muted">Not submitted</span>{% endif %}</td>
+      <td>{% if r.sub_id %}{{ status_badge({'id': r.sub_id, 'scan_status': r.scan_status, 'review_status': r.review_status}) }}{% else %}<span class="badge mute">Open</span>{% endif %}</td>
+      <td class="right"><a class="btn sm {% if not r.sub_id and not closed %}primary{% endif %}" href="{{ url_for('assign.view', aid=r.id) }}">{% if r.sub_id %}View{% elif closed %}View{% else %}Submit{% endif %}</a></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="empty">No assignments yet. Check back after your lecturer publishes one.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+</section>
+{% endblock %}

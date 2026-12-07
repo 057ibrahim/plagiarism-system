@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% set title = 'Dashboard' %}
+{% block content %}
+<div class="page-head"><h1 class="page-title">Dashboard</h1>
+  <a class="btn primary" href="{{ url_for('assign.assignment_new') }}">New assignment</a></div>
+<div class="stats">
+  <a class="stat" href="{{ url_for('assign.assignments') }}"><b>{{ stats.assignments }}</b><span>Assignments</span></a>
+  <a class="stat" href="{{ url_for('assign.submissions') }}"><b>{{ stats.submissions }}</b><span>Submissions</span></a>
+  <a class="stat danger" href="{{ url_for('assign.submissions', filter='flagged') }}"><b>{{ stats.flagged }}</b><span>Flagged for similarity</span></a>
+  <a class="stat" href="{{ url_for('assign.submissions', filter='pending') }}"><b>{{ stats.pending }}</b><span>Awaiting your review</span></a>
+</div>
+<section class="panel">
+  <h2>Highest similarity</h2>
+  {% with rows = flagged, show_assignment = true %}{% include "_sub_table.html" %}{% endwith %}
+</section>
+<section class="panel">
+  <h2>Latest submissions</h2>
+  {% with rows = recent, show_assignment = true %}{% include "_sub_table.html" %}{% endwith %}
+</section>
+{% endblock %}

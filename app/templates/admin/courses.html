@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon %}
+{% set title = 'Courses' %}
+{% block content %}
+<h1 class="page-title">Courses</h1>
+<section class="panel">
+  <h2>Add a course</h2>
+  <form method="post" class="inline-form">
+    <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+    <label>Code<input name="code" required placeholder="CS210"></label>
+    <label class="grow">Title<input name="title" required placeholder="Data Structures"></label>
+    <label>Department<select name="department_id"><option value="">None</option>{% for d in departments %}<option value="{{ d.id }}">{{ d.name }}</option>{% endfor %}</select></label>
+    <label>Lecturer<select name="lecturer_id"><option value="">Unassigned</option>{% for l in lecturers %}<option value="{{ l.id }}">{{ l.full_name }}</option>{% endfor %}</select></label>
+    <button class="btn primary" type="submit">{{ icon('plus', 15) }}Add course</button>
+  </form>
+</section>
+<section class="panel">
+<div class="table-wrap">
+<table class="data">
+  <thead><tr><th>Course</th><th>Assignments</th><th class="right">Actions</th></tr></thead>
+  <tbody>
+  {% for c in rows %}
+    <tr>
+      <td>
+        <form method="post" action="{{ url_for('admin.course_update', cid=c.id) }}" class="inline-form tight" id="c{{ c.id }}">
+          <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+          <input name="code" value="{{ c.code }}" class="w-code" aria-label="Code" required>
+          <input name="title" value="{{ c.title }}" class="grow" aria-label="Title" required>
+          <select name="department_id" aria-label="Department"><option value="">No department</option>{% for d in departments %}<option value="{{ d.id }}" {% if c.department_id == d.id %}selected{% endif %}>{{ d.name }}</option>{% endfor %}</select>
+          <select name="lecturer_id" aria-label="Lecturer"><option value="">Unassigned</option>{% for l in lecturers %}<option value="{{ l.id }}" {% if c.lecturer_id == l.id %}selected{% endif %}>{{ l.full_name }}</option>{% endfor %}</select>
+          <button class="btn sm" type="submit">Save</button>
+        </form>
+      </td>
+      <td>{{ c.n_assign }}</td>
+      <td class="right">
+        <form method="post" action="{{ url_for('admin.course_delete', cid=c.id) }}" class="inline" data-confirm="Delete {{ c.code }}?">
+          <input type="hidden" name="_csrf" value="{{ csrf_token }}"><button class="btn sm bad" type="submit">{{ icon('trash', 15) }}Delete</button>
+        </form>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="3" class="empty">No courses yet. Add a department first, then create courses and assign lecturers.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+</section>
+{% endblock %}

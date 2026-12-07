@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% set title = 'Submissions' %}
+{% block content %}
+<div class="page-head"><h1 class="page-title">Submissions</h1>
+  <div class="tabs">
+    {% for key, label in [('', 'All'), ('flagged', 'Flagged'), ('pending', 'Awaiting review'), ('approved', 'Approved'), ('rejected', 'Rejected')] %}
+      <a class="{{ 'on' if flt == key else '' }}" href="{{ url_for('assign.submissions', filter=key or None, assignment=aid) }}">{{ label }}</a>
+    {% endfor %}
+  </div>
+</div>
+<section class="panel">
+  {% with show_assignment = true %}{% include "_sub_table.html" %}{% endwith %}
+</section>
+{% endblock %}

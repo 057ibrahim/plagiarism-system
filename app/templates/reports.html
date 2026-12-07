@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, score_bar %}
+{% set title = 'Plagiarism Reports' %}
+{% block content %}
+<h1 class="page-title">Plagiarism reports</h1>
+<section class="panel">
+<div class="table-wrap">
+<table class="data">
+  <thead><tr><th>Assignment</th><th>Submissions</th><th>Scanned</th><th>Flagged</th><th>Highest similarity</th><th class="right"></th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td><strong>{{ r.title }}</strong><br><span class="muted">{{ r.course_code }} · flag at {{ r.threshold }}%</span></td>
+      <td>{{ r.n_sub }}</td>
+      <td>{{ r.n_done }}</td>
+      <td>{% if r.n_flagged %}<span class="badge bad">{{ r.n_flagged }}</span>{% else %}0{% endif %}</td>
+      <td>{{ score_bar(r.top, r.n_done > 0) }}</td>
+      <td class="right"><a class="btn sm primary" href="{{ url_for('reports.assignment', aid=r.id) }}">{{ icon('report', 15) }}Open report</a></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="empty">No assignments yet, so there are no reports.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+</section>
+{% endblock %}

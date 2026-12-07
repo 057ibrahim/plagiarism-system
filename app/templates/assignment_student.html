@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, status_badge, ring %}
+{% set title = a.title %}
+{% block content %}
+<div class="page-head">
+  <div><div class="crumbs">{{ a.course_code }} · {{ a.course_title }}</div><h1 class="page-title">{{ a.title }}</h1></div>
+</div>
+<div class="cols">
+<section class="panel">
+  <h2>Instructions</h2>
+  {% if a.description %}<p class="desc">{{ a.description }}</p>{% else %}<p class="muted">No written description.</p>{% endif %}
+  <dl class="facts">
+    <div><dt>Deadline</dt><dd>{{ a.deadline or 'None' }}{% if closed %} <span class="badge bad">Closed</span>{% endif %}</dd></div>
+    <div><dt>Late work</dt><dd>{{ 'Accepted' if a.allow_late else 'Not accepted' }}</dd></div>
+  </dl>
+  {% if a.instruction_name %}<a class="btn" href="{{ url_for('assign.instructions', aid=a.id) }}">{{ icon('download', 15) }}Download {{ a.instruction_name }}</a>{% endif %}
+</section>
+
+<section class="panel">
+  <h2>Your submission</h2>
+  {% if sub %}
+    <dl class="facts">
+      <div><dt>File</dt><dd>{{ sub.filename }}</dd></div>
+      <div><dt>Submitted</dt><dd>{{ sub.submitted_at|dt }}{% if sub.is_late %} <span class="badge warn">Late</span>{% endif %}</dd></div>
+      <div><dt>Status</dt><dd>{{ status_badge(sub) }}</dd></div>
+    </dl>
+    {% if sub.scan_status in ('queued', 'processing') %}
+      <p class="muted">Your file is being checked in the background. This page updates by itself.</p>
+    {% elif sub.scan_status == 'failed' %}
+      <p class="muted">The check could not read this file. Upload it again as text, PDF or Word.</p>
+    {% elif sub.show_feedback %}
+      <div class="feedback">
+        {{ ring(sub.similarity) }}
+        <div><strong>{{ sub.similarity|level_text }} similarity</strong>
+          <p class="muted">This is the share of your file that matches other work in the system. Check that everything you wrote is your own and properly cited.</p></div>
+      </div>
+    {% else %}
+      <p class="muted">Your lecturer has not turned on similarity feedback for this assignment.</p>
+    {% endif %}
+    {% if sub.review_comment %}<div class="note"><strong>Lecturer comment</strong><p>{{ sub.review_comment }}</p></div>{% endif %}
+  {% else %}
+    <p class="muted">You have not submitted yet.</p>
+  {% endif %}
+
+  {% if sub and sub.review_status == 'approved' %}
+    <p class="muted">Approved submissions can't be replaced.</p>
+  {% elif closed %}
+    <p class="muted">The deadline has passed, so uploads are closed.</p>
+  {% else %}
+    <form method="post" action="{{ url_for('assign.submit', aid=a.id) }}" enctype="multipart/form-data" class="stack upload">
+      <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+      <label>{{ 'Replace your file' if sub else 'Upload your completed assignment' }}
+        <input type="file" name="file" required accept=".{{ settings.allowed_ext.replace(',', ',.') }}"></label>
+      <p class="hint">Allowed: {{ settings.allowed_ext.replace(',', ', ') }} · up to {{ settings.max_upload_mb }} MB.</p>
+      <button class="btn primary" type="submit">{{ icon('upload', 15) }}{{ 'Replace submission' if sub else 'Submit assignment' }}</button>
+    </form>
+  {% endif %}
+</section>
+</div>
+{% endblock %}

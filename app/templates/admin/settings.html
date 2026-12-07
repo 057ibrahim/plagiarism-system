@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon %}
+{% set title = 'Settings' %}
+{% block content %}
+<h1 class="page-title">System settings</h1>
+<div class="stats">
+  <div class="stat"><b>{{ queue.get('queued', 0) }}</b><span>Queued</span></div>
+  <div class="stat"><b>{{ queue.get('processing', 0) }}</b><span>Scanning now</span></div>
+  <div class="stat"><b>{{ queue.get('done', 0) }}</b><span>Scanned</span></div>
+  <div class="stat {% if queue.get('failed', 0) %}danger{% endif %}"><b>{{ queue.get('failed', 0) }}</b><span>Failed</span></div>
+  <div class="stat"><b>{{ totals.fingerprints }}</b><span>Fingerprints stored</span></div>
+  <div class="stat"><b>{{ totals.matches }}</b><span>Matches found</span></div>
+</div>
+<div class="cols">
+<section class="panel">
+  <h2>Detection and uploads</h2>
+  <form method="post" class="stack">
+    <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+    <label>System name<input name="system_name" value="{{ settings.system_name }}" required></label>
+    <label>Compare each new file against
+      <select name="compare_scope">
+        <option value="all" {% if settings.compare_scope == 'all' %}selected{% endif %}>Every stored submission (all courses)</option>
+        <option value="course" {% if settings.compare_scope == 'course' %}selected{% endif %}>Submissions in the same course</option>
+        <option value="assignment" {% if settings.compare_scope == 'assignment' %}selected{% endif %}>Submissions for the same assignment</option>
+      </select>
+    </label>
+    <label>Overall similarity score is
+      <select name="score_method">
+        <option value="combined" {% if settings.score_method == 'combined' %}selected{% endif %}>Average of fingerprint overlap and TF-IDF cosine (recommended)</option>
+        <option value="highest" {% if settings.score_method == 'highest' %}selected{% endif %}>Higher of the two (more sensitive)</option>
+        <option value="fingerprint" {% if settings.score_method == 'fingerprint' %}selected{% endif %}>Fingerprint overlap only (fastest)</option>
+        <option value="cosine" {% if settings.score_method == 'cosine' %}selected{% endif %}>TF-IDF cosine similarity only</option>
+      </select>
+    </label>
+    <div class="grid2">
+      <label>Words per match unit (documents)<input name="k_prose" type="number" min="2" max="20" value="{{ settings.k_prose }}"></label>
+      <label>Tokens per match unit (code)<input name="k_code" type="number" min="3" max="40" value="{{ settings.k_code }}"></label>
+      <label>Winnowing window<input name="window" type="number" min="1" max="20" value="{{ settings.window }}"></label>
+      <label>Default flag threshold (%)<input name="default_threshold" type="number" min="1" max="100" value="{{ settings.default_threshold }}"></label>
+      <label>Hide matches below (%)<input name="min_match" type="number" min="0" max="100" value="{{ settings.min_match }}"></label>
+      <label>Minimum shared fingerprints<input name="min_shared" type="number" min="1" max="100" value="{{ settings.min_shared }}"></label>
+      <label>Documents used for TF-IDF (newest N)<input name="max_compare_docs" type="number" min="50" max="20000" value="{{ settings.max_compare_docs }}"></label>
+      <label>Max upload size (MB)<input name="max_upload_mb" type="number" min="1" max="50" value="{{ settings.max_upload_mb }}"></label>
+    </div>
+    <label>Allowed file types<input name="allowed_ext" value="{{ settings.allowed_ext }}"></label>
+    <label class="check"><input type="checkbox" name="allow_registration" {% if settings.allow_registration == '1' %}checked{% endif %}> Let students create their own accounts</label>
+    <button class="btn primary" type="submit">Save settings</button>
+  </form>
+</section>
+<section class="panel">
+  <h2>Maintenance</h2>
+  <p class="muted">Detection changes only affect new scans. Rescan everything to apply them to files that were already checked. Scans run in the background; the numbers above update as the queue drains.</p>
+  <form method="post" action="{{ url_for('admin.rescan_all') }}" data-confirm="Re-run the plagiarism check on every submission?">
+    <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+    <button class="btn" type="submit">{{ icon('refresh', 15) }}Rescan all submissions</button>
+  </form>
+</section>
+</div>
+{% endblock %}

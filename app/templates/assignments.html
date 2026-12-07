@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, post_button %}
+{% set title = 'Assignments' %}
+{% block content %}
+<div class="page-head"><h1 class="page-title">Assignments</h1>
+  <a class="btn primary" href="{{ url_for('assign.assignment_new') }}">{{ icon('plus', 15) }}New assignment</a></div>
+<section class="panel">
+<div class="table-wrap">
+<table class="data">
+  <thead><tr><th>Assignment</th><th>Course</th><th>Deadline</th><th>Submissions</th><th>Flagged</th><th class="right">Actions</th></tr></thead>
+  <tbody>
+  {% for a in rows %}
+    <tr>
+      <td><a href="{{ url_for('assign.view', aid=a.id) }}"><strong>{{ a.title }}</strong></a></td>
+      <td>{{ a.course_code }}<br><span class="muted">{{ a.course_title }}</span></td>
+      <td>{{ a.deadline or 'No deadline' }}{% if a.deadline and now > a.deadline %}<br><span class="badge mute">Closed</span>{% endif %}</td>
+      <td>{{ a.n_sub }}</td>
+      <td>{% if a.n_flagged %}<span class="badge bad">{{ a.n_flagged }}</span>{% else %}0{% endif %}</td>
+      <td class="right actions">
+        <a class="btn sm" href="{{ url_for('assign.view', aid=a.id) }}">{{ icon('eye', 15) }}Open</a>
+        <a class="btn sm" href="{{ url_for('reports.assignment', aid=a.id) }}">{{ icon('report', 15) }}Report</a>
+        <a class="btn sm" href="{{ url_for('assign.assignment_edit', aid=a.id) }}">{{ icon('edit', 15) }}Edit</a>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="empty">No assignments yet. Create one to start collecting submissions. Lecturers need a course assigned by the administrator first.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+</section>
+{% endblock %}

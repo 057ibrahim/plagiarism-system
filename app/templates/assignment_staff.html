@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon %}
+{% set title = a.title %}
+{% block content %}
+<div class="page-head">
+  <div><div class="crumbs">{{ a.course_code }} · {{ a.course_title }}</div><h1 class="page-title">{{ a.title }}</h1></div>
+  <div class="row">
+    <a class="btn" href="{{ url_for('assign.assignment_edit', aid=a.id) }}">{{ icon('edit', 15) }}Edit</a>
+    <a class="btn" href="{{ url_for('assign.download_all', aid=a.id) }}">{{ icon('download', 15) }}Download all</a>
+    <a class="btn primary" href="{{ url_for('reports.assignment', aid=a.id) }}">{{ icon('report', 15) }}Plagiarism report</a>
+  </div>
+</div>
+<section class="panel">
+  <dl class="facts">
+    <div><dt>Deadline</dt><dd>{{ a.deadline or 'None' }}{% if a.deadline and now > a.deadline %} <span class="badge mute">Closed</span>{% endif %}</dd></div>
+    <div><dt>Flag threshold</dt><dd>{{ a.threshold }}%</dd></div>
+    <div><dt>Late submissions</dt><dd>{{ 'Accepted' if a.allow_late else 'Not accepted' }}</dd></div>
+    <div><dt>Student feedback</dt><dd>{{ 'Shown' if a.show_feedback else 'Hidden' }}</dd></div>
+    <div><dt>Instructions</dt><dd>{% if a.instruction_name %}<a href="{{ url_for('assign.instructions', aid=a.id) }}">{{ a.instruction_name }}</a>{% else %}None{% endif %}</dd></div>
+  </dl>
+  {% if a.description %}<p class="desc">{{ a.description }}</p>{% endif %}
+</section>
+<section class="panel">
+  <h2>Submissions ({{ rows|length }})</h2>
+  {% with show_assignment = false %}{% include "_sub_table.html" %}{% endwith %}
+</section>
+{% endblock %}

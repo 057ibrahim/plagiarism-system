@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, score_bar, ring, draw_graph, status_badge, post_button %}
+{% set title = 'Report · ' ~ s.student_name %}
+{% block content %}
+<div class="page-head">
+  <div><div class="crumbs"><a href="{{ url_for('reports.assignment', aid=s.assignment_id) }}">{{ s.assignment_title }}</a> / {{ s.course_code }}</div>
+    <h1 class="page-title">{{ s.student_name }} <span class="muted">({{ s.student_no }})</span></h1></div>
+  <div class="row">
+    <a class="btn" href="{{ url_for('assign.download', sid=s.id) }}">{{ icon('download', 15) }}Download file</a>
+    {{ post_button(url_for('assign.rescan', sid=s.id), 'Rescan', 'btn', 'refresh', csrf=csrf_token) }}
+  </div>
+</div>
+
+<div class="cols">
+  <section class="panel summary">
+    <h2>Overall similarity score</h2>
+    {% if s.scan_status == 'done' %}
+      <div class="feedback">{{ ring(s.similarity) }}
+        <div><strong>{{ s.similarity|level_text }} similarity</strong>
+        {% if flagged %}<p><span class="badge bad">Flagged</span> Reached the {{ s.threshold }}% threshold.</p>{% else %}<p class="muted">Below the {{ s.threshold }}% threshold.</p>{% endif %}
+        {% if s.scan_error %}<p class="muted">{{ s.scan_error }}</p>{% endif %}</div>
+      </div>
+    {% elif s.scan_status == 'failed' %}
+      <p class="empty">The scan failed: {{ s.scan_error }}</p>
+    {% else %}
+      <p class="empty">This file is still being checked ({{ s.scan_status }}). Refresh in a moment.</p>
+    {% endif %}
+    <dl class="facts">
+      <div><dt>File</dt><dd>{{ s.filename }}</dd></div>
+      <div><dt>Submitted</dt><dd>{{ s.submitted_at|dt }}{% if s.is_late %} <span class="badge warn">Late</span>{% endif %}</dd></div>
+      <div><dt>Status</dt><dd>{{ status_badge(s) }}</dd></div>
+      <div><dt>Words analysed</dt><dd>{{ s.token_count }}</dd></div>
+    </dl>
+  </section>
+
+  <section class="panel">
+    <h2>Review decision</h2>
+    <form method="post" action="{{ url_for('assign.review', sid=s.id) }}" class="stack">
+      <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+      <label>Comment for the student (optional)<textarea name="comment" rows="3">{{ s.review_comment or '' }}</textarea></label>
+      <div class="row">
+        <button class="btn ok" name="decision" value="approved" type="submit">{{ icon('check', 15) }}Approve</button>
+        <button class="btn bad" name="decision" value="rejected" type="submit">{{ icon('x', 15) }}Reject</button>
+        {% if s.review_status != 'pending' %}<button class="btn" name="decision" value="pending" type="submit">Reset to pending</button>{% endif %}
+      </div>
+    </form>
+  </section>
+</div>
+
+{% if group %}
+<section class="panel">
+  <h2>Copying group: {{ group|length }} students with similar work</h2>
+  <p class="muted">Everyone linked to this submission through matches of {{ s.threshold }}% or more, including indirect links.</p>
+  <ul class="people wide">
+  {% for p in group %}
+    <li>{% if p.url %}<a href="{{ p.url }}">{{ p.name }}</a>{% else %}{{ p.name }}{% endif %}
+      <span class="muted">{{ p.no }} · {{ p.course }} · {{ p.assignment }}</span>
+      <b class="{{ p.similarity|level }}">{{ p.similarity|pct }}</b></li>
+  {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section class="panel">
+  <h2>Copying pattern mapping</h2>
+  {% if graph.edges %}{{ draw_graph(graph) }}{% else %}<p class="empty">No other submission matches this one.</p>{% endif %}
+</section>
+
+<section class="panel">
+  <h2>Matching submissions ({{ matched|length }})</h2>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Student</th><th>Assignment</th><th>Match</th><th>Fingerprint</th><th>TF-IDF cosine</th><th class="right"></th></tr></thead>
+    <tbody>
+    {% for x in matched %}
+      <tr>
+        <td><strong>{{ x.o.student_name }}</strong><br><span class="muted">{{ x.o.student_no }}</span></td>
+        <td>{{ x.o.assignment_title }}<br><span class="muted">{{ x.o.course_code }}</span></td>
+        <td>{{ score_bar(x.m.score) }}</td>
+        <td>{% if x.m.fp_score is not none %}{{ x.m.fp_score|pct }}{% else %}<span class="muted">—</span>{% endif %}</td>
+        <td>{% if x.m.cosine is not none %}{{ x.m.cosine|pct }}{% else %}<span class="muted">—</span>{% endif %}</td>
+        <td class="right"><a class="btn sm primary" href="{{ url_for('reports.compare', a=s.id, b=x.o.id) }}">Compare files</a></td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6" class="empty">Nothing above the minimum match level.</td></tr>
+    {% endfor %}
+    </tbody></table></div>
+</section>
+
+{% if refs %}
+<section class="panel">
+  <h2>Matches with reference documents ({{ refs|length }})</h2>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Reference</th><th>Match</th><th>Fingerprint</th><th>TF-IDF cosine</th><th class="right"></th></tr></thead>
+    <tbody>
+    {% for r in refs %}
+      <tr>
+        <td><strong>{{ r.title }}</strong><br><span class="muted">{{ r.filename }}</span></td>
+        <td>{{ score_bar(r.score) }}</td>
+        <td>{% if r.fp_score is not none %}{{ r.fp_score|pct }}{% else %}—{% endif %}</td>
+        <td>{% if r.cosine is not none %}{{ r.cosine|pct }}{% else %}—{% endif %}</td>
+        <td class="right"><a class="btn sm primary" href="{{ url_for('reports.compare_ref', sid=s.id, rid=r.ref_id) }}">Compare files</a></td>
+      </tr>
+    {% endfor %}
+    </tbody></table></div>
+</section>
+{% endif %}
+{% endblock %}

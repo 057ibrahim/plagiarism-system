@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="page-title">{{ 'Edit' if user else 'Register' }} {{ role }}</h1>
+<section class="panel narrow">
+<form method="post" class="stack">
+  <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+  {% set v = request.form if request.method == 'POST' else (user or {}) %}
+  <label>{{ 'Student ID' if role == 'student' else 'Staff ID' }}<input name="username" required value="{{ v.username or '' }}"></label>
+  <label>Full name<input name="full_name" required value="{{ v.full_name or '' }}"></label>
+  <label>Email<input name="email" type="email" value="{{ v.email or '' }}"></label>
+  <label>Department
+    <select name="department_id">
+      <option value="">None</option>
+      {% for d in departments %}<option value="{{ d.id }}" {% if (v.department_id|string) == d.id|string %}selected{% endif %}>{{ d.name }}</option>{% endfor %}
+    </select>
+  </label>
+  {% if not user %}
+  <label>Temporary password<input name="password" type="text" minlength="8" placeholder="Leave blank to generate one" autocomplete="off"></label>
+  {% endif %}
+  <div class="row"><button class="btn primary" type="submit">{{ 'Save changes' if user else 'Register ' ~ role }}</button>
+  <a class="btn" href="{{ url_for('admin.users', role=role) }}">Cancel</a></div>
+</form>
+</section>
+{% endblock %}

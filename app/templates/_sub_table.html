@@ -1,0 +1,30 @@
+{% from "macros.html" import status_badge, score_bar, post_button, icon %}
+<div class="table-wrap">
+<table class="data">
+  <thead><tr>
+    <th>Student</th>{% if show_assignment %}<th>Assignment</th>{% endif %}<th>Submitted</th><th>File</th>
+    <th>Similarity</th><th>Status</th><th class="right">Actions</th>
+  </tr></thead>
+  <tbody>
+  {% for s in rows %}
+    {% set scanned = s.scan_status == 'done' %}
+    <tr>
+      <td><strong>{{ s.student_name }}</strong><br><span class="muted">{{ s.student_no }}</span></td>
+      {% if show_assignment %}<td><a href="{{ url_for('assign.view', aid=s.assignment_id) }}">{{ s.assignment_title }}</a><br><span class="muted">{{ s.course_code }}</span></td>{% endif %}
+      <td>{{ s.submitted_at|dt }}{% if s.is_late %} <span class="badge warn">Late</span>{% endif %}</td>
+      <td class="file">{{ s.filename }}</td>
+      <td>{{ score_bar(s.similarity, scanned) }}{% if scanned and s.similarity >= s.threshold %} <span class="badge bad">Flagged</span>{% endif %}</td>
+      <td>{{ status_badge(s) }}</td>
+      <td class="right actions">
+        <a class="btn sm" href="{{ url_for('reports.submission', sid=s.id) }}">{{ icon('eye', 15) }}Report</a>
+        <a class="btn sm" href="{{ url_for('assign.download', sid=s.id) }}" title="Download submitted file">{{ icon('download', 15) }}</a>
+        {{ post_button(url_for('assign.review', sid=s.id), '', 'btn sm ok', 'check', csrf=csrf_token, fields={'decision': 'approved', 'next': request.full_path}, title='Approve') }}
+        {{ post_button(url_for('assign.review', sid=s.id), '', 'btn sm bad', 'x', csrf=csrf_token, fields={'decision': 'rejected', 'next': request.full_path}, title='Reject') }}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7" class="empty">No submissions yet. They appear here as soon as students upload their work.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>

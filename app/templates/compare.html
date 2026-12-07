@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "macros.html" import ring, draw_graph, icon %}
+{% set title = 'Compare files' %}
+{% macro codepanel(sub, lines, cov) %}
+<section class="codepanel">
+  <header><strong>{{ sub.student_name }} ({{ sub.student_no }})</strong> <span class="muted">- {{ sub.filename }}</span>
+    <span class="cov">{{ cov|pct }} of this file matches</span></header>
+  <div class="lines" tabindex="0" aria-label="File text of {{ sub.student_name }}">
+  {%- for l in lines %}<div class="ln{% if l.hit %} hit{% endif %}"><span class="no">{{ l.no }}</span><span class="tx">{% for t, h in l.segs %}{% if h %}<mark>{{ t }}</mark>{% else %}{{ t }}{% endif %}{% endfor %}</span></div>{% endfor -%}
+  </div>
+</section>
+{% endmacro %}
+{% block content %}
+<div class="page-head">
+  <div><div class="crumbs">Comparison</div>
+    <h1 class="page-title">{{ sa.assignment_title }}{% if sb.assignment_id != sa.assignment_id %} vs {{ sb.assignment_title }}{% endif %}</h1></div>
+  <div class="row">
+    <a class="btn" href="{{ url_for('reports.submission', sid=sa.id) }}">{{ sa.student_name }}'s report</a>
+    {% if sb.id %}<a class="btn" href="{{ url_for('reports.submission', sid=sb.id) }}">{{ sb.student_name }}'s report</a>{% endif %}
+  </div>
+</div>
+
+<section class="panel pair">
+  <div class="pair-head">
+    <div><span class="muted">Student A</span> <strong>{{ sa.student_name }} ({{ sa.student_no }})</strong></div>
+    <div><span class="muted">{{ 'Student B' if sb.id else 'Source' }}</span> <strong>{{ sb.student_name }} ({{ sb.student_no }})</strong></div>
+  </div>
+  <div class="pair-body">
+    <div class="pair-score"><h2>Overall similarity score</h2>{{ ring(score) }}<p class="muted">{{ shared }} shared fingerprints</p>
+      <p class="muted">Fingerprint overlap {% if fp_part is not none %}{{ fp_part|pct }}{% else %}—{% endif %}<br>TF-IDF cosine {% if cos_part is not none %}{{ cos_part|pct }}{% else %}—{% endif %}</p></div>
+    {% if graph %}<div class="pair-graph"><h2>Copying pattern mapping</h2>{{ draw_graph(graph) }}</div>{% endif %}
+  </div>
+</section>
+
+{% if hl %}
+<div class="codegrid">
+  {{ codepanel(sa, hl.a, hl.cov_a) }}
+  {{ codepanel(sb, hl.b, hl.cov_b) }}
+</div>
+{% else %}
+<section class="panel"><p class="empty">One of these files has not finished scanning yet, so its text isn't available. Try again in a moment.</p></section>
+{% endif %}
+{% endblock %}

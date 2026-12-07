@@ -1,0 +1,21 @@
+{% extends "auth_base.html" %}
+{% block title %}Create account{% endblock %}
+{% block content %}
+<h1>Create a student account</h1>
+<form method="post" class="stack">
+  <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+  <label>Student ID<input name="username" required value="{{ request.form.username }}"></label>
+  <label>Full name<input name="full_name" required value="{{ request.form.full_name }}"></label>
+  <label>Email<input name="email" type="email" value="{{ request.form.email }}"></label>
+  <label>Department
+    <select name="department_id" required>
+      <option value="">Choose your department</option>
+      {% for d in departments %}<option value="{{ d.id }}" {% if request.form.department_id == d.id|string %}selected{% endif %}>{{ d.name }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Password<input name="password" type="password" minlength="8" required autocomplete="new-password"></label>
+  <label>Confirm password<input name="confirm" type="password" minlength="8" required autocomplete="new-password"></label>
+  <button class="btn primary" type="submit">Create account</button>
+</form>
+<p class="alt">Already registered? <a href="{{ url_for('main.login') }}">Sign in</a></p>
+{% endblock %}

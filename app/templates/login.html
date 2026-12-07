@@ -1,0 +1,14 @@
+{% extends "auth_base.html" %}
+{% block content %}
+<h1>Sign in</h1>
+<p class="muted">Use your student ID, staff ID or admin login.</p>
+<form method="post" class="stack">
+  <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+  <label>ID<input name="username" required autofocus autocomplete="username"></label>
+  <label>Password<input name="password" type="password" required autocomplete="current-password"></label>
+  <button class="btn primary" type="submit">Sign in</button>
+</form>
+{% if settings.allow_registration == '1' %}
+<p class="alt">New student? <a href="{{ url_for('main.register') }}">Create an account</a></p>
+{% endif %}
+{% endblock %}

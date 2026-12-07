@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon %}
+{% set title = 'Departments' %}
+{% block content %}
+<h1 class="page-title">Departments</h1>
+<section class="panel">
+  <h2>Add a department</h2>
+  <form method="post" class="inline-form">
+    <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+    <label>Code<input name="code" required placeholder="CS"></label>
+    <label class="grow">Name<input name="name" required placeholder="Computer Science"></label>
+    <button class="btn primary" type="submit">{{ icon('plus', 15) }}Add department</button>
+  </form>
+</section>
+<section class="panel">
+<div class="table-wrap">
+<table class="data">
+  <thead><tr><th>Code</th><th>Name</th><th>Courses</th><th>Students</th><th>Lecturers</th><th class="right">Actions</th></tr></thead>
+  <tbody>
+  {% for d in rows %}
+    <tr>
+      <td colspan="2">
+        <form method="post" action="{{ url_for('admin.department_update', did=d.id) }}" class="inline-form tight">
+          <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+          <input name="code" value="{{ d.code }}" class="w-code" aria-label="Code" required>
+          <input name="name" value="{{ d.name }}" class="grow" aria-label="Name" required>
+          <button class="btn sm" type="submit">Save</button>
+        </form>
+      </td>
+      <td>{{ d.n_courses }}</td><td>{{ d.n_students }}</td><td>{{ d.n_lecturers }}</td>
+      <td class="right">
+        <form method="post" action="{{ url_for('admin.department_delete', did=d.id) }}" class="inline" data-confirm="Delete {{ d.name }}?">
+          <input type="hidden" name="_csrf" value="{{ csrf_token }}"><button class="btn sm bad" type="submit">{{ icon('trash', 15) }}Delete</button>
+        </form>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="empty">No departments yet. Add the first one above.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+</section>
+{% endblock %}

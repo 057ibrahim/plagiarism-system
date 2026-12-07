@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, score_bar, draw_graph, status_badge %}
+{% set title = 'Report · ' ~ a.title %}
+{% block content %}
+<div class="page-head">
+  <div><div class="crumbs"><a href="{{ url_for('reports.index') }}">Plagiarism reports</a> / {{ a.course_code }}</div>
+    <h1 class="page-title">{{ a.title }}</h1></div>
+  <a class="btn" href="{{ url_for('assign.view', aid=a.id) }}">Back to assignment</a>
+</div>
+
+<div class="stats">
+  <div class="stat"><b>{{ subs|length }}</b><span>Submissions</span></div>
+  <div class="stat {% if clusters %}danger{% endif %}"><b>{{ clusters|length }}</b><span>Copying groups at {{ a.threshold }}%+</span></div>
+  <div class="stat"><b>{{ in_group|length }}</b><span>Students in a group</span></div>
+  <div class="stat"><b>{{ (subs|map(attribute='similarity')|max)|pct if subs else '0%' }}</b><span>Highest similarity</span></div>
+</div>
+
+{% if graph %}
+<section class="panel">
+  <h2>Copying pattern map</h2>
+  <p class="muted">Each circle is a student. Lines join submissions that match at {{ a.threshold }}% or more, and colour shows the group. Select a line to compare the two files side by side.</p>
+  {{ draw_graph(graph) }}
+</section>
+
+<section class="panel">
+  <h2>Copying groups</h2>
+  <div class="clusters">
+  {% for c in clusters %}
+    <article class="cluster">
+      <header><strong>Group {{ c.index }}</strong> <span class="badge bad">{{ c.size }} students</span>
+        <span class="muted">highest {{ c.max|pct }} · average {{ c.avg|pct }}</span></header>
+      <ul class="people">
+      {% for p in c.members %}
+        <li>{% if p.url %}<a href="{{ p.url }}">{{ p.name }}</a>{% else %}{{ p.name }}{% endif %}
+          <span class="muted">{{ p.no }} · {{ p.course }}{% if p.assignment != a.title %} · {{ p.assignment }}{% endif %}</span>
+          <b class="{{ p.similarity|level }}">{{ p.similarity|pct }}</b></li>
+      {% endfor %}
+      </ul>
+    </article>
+  {% endfor %}
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Closest pairs</h2>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Student A</th><th>Student B</th><th>Match</th><th class="right"></th></tr></thead>
+    <tbody>
+    {% for p in pairs %}
+      <tr>
+        <td><strong>{{ p.a.student_name }}</strong><br><span class="muted">{{ p.a.student_no }}</span></td>
+        <td><strong>{{ p.b.student_name }}</strong><br><span class="muted">{{ p.b.student_no }}</span></td>
+        <td>{{ score_bar(p.score) }}</td>
+        <td class="right"><a class="btn sm" href="{{ url_for('reports.compare', a=p.m.sub_a, b=p.m.sub_b) }}">Compare</a></td>
+      </tr>
+    {% endfor %}
+    </tbody></table></div>
+</section>
+{% else %}
+<section class="panel"><p class="empty">No submissions match at {{ a.threshold }}% or more. Matches appear here automatically as scans finish.</p></section>
+{% endif %}
+
+<section class="panel">
+  <h2>All submissions</h2>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Student</th><th>Similarity</th><th>Status</th><th>Group</th><th class="right"></th></tr></thead>
+    <tbody>
+    {% for s in subs %}
+      <tr>
+        <td><strong>{{ s.student_name }}</strong><br><span class="muted">{{ s.student_no }}</span></td>
+        <td>{{ score_bar(s.similarity, s.scan_status == 'done') }}</td>
+        <td>{{ status_badge(s) }}</td>
+        <td>{% if s.id in in_group %}<span class="badge bad">In a group</span>{% else %}<span class="muted">—</span>{% endif %}</td>
+        <td class="right"><a class="btn sm" href="{{ url_for('reports.submission', sid=s.id) }}">Report</a></td>
+      </tr>
+    {% else %}
+      <tr><td colspan="5" class="empty">No submissions yet.</td></tr>
+    {% endfor %}
+    </tbody></table></div>
+</section>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "auth_base.html" %}
+{% block title %}Error {{ code }}{% endblock %}
+{% block content %}
+<h1>{{ code }}</h1>
+<p>{{ message }}</p>
+<p class="alt"><a href="{{ url_for('main.index') }}">Back to the system</a></p>
+{% endblock %}

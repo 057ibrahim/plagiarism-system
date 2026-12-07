@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "macros.html" import status_badge, score_bar %}
+{% set title = 'My Submissions' %}
+{% block content %}
+<h1 class="page-title">My submissions</h1>
+<section class="panel">
+<div class="table-wrap">
+<table class="data">
+  <thead><tr><th>Assignment</th><th>Submitted</th><th>File</th><th>Similarity</th><th>Status</th><th>Lecturer comment</th></tr></thead>
+  <tbody>
+  {% for s in rows %}
+    <tr>
+      <td><a href="{{ url_for('assign.view', aid=s.assignment_id) }}">{{ s.assignment_title }}</a><br><span class="muted">{{ s.course_code }}</span></td>
+      <td>{{ s.submitted_at|dt }}{% if s.is_late %} <span class="badge warn">Late</span>{% endif %}</td>
+      <td class="file">{{ s.filename }}</td>
+      <td>{% if s.show_feedback %}{{ score_bar(s.similarity, s.scan_status == 'done') }}{% else %}<span class="muted">Hidden</span>{% endif %}</td>
+      <td>{{ status_badge(s) }}</td>
+      <td>{{ s.review_comment or '' }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="empty">You haven't submitted anything yet. Open an assignment from the dashboard to upload your work.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+</section>
+{% endblock %}

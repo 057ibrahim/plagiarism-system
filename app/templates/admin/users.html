@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "macros.html" import post_button, icon %}
+{% block content %}
+<div class="page-head">
+  <h1 class="page-title">{{ title }}</h1>
+  <a class="btn primary" href="{{ url_for('admin.user_new', role=role) }}">{{ icon('plus', 15) }}Register {{ role }}</a>
+</div>
+<section class="panel">
+<div class="table-wrap">
+<table class="data">
+  <thead><tr><th>{{ 'Student ID' if role == 'student' else 'Staff ID' }}</th><th>Name</th><th>Department</th><th>{{ 'Submissions' if role == 'student' else 'Courses' }}</th><th>Status</th><th class="right">Actions</th></tr></thead>
+  <tbody>
+  {% for u in rows %}
+    <tr>
+      <td>{{ u.username }}</td>
+      <td><strong>{{ u.full_name }}</strong><br><span class="muted">{{ u.email or '' }}</span></td>
+      <td>{{ u.dept_name or '—' }}</td>
+      <td>{{ u.n_sub if role == 'student' else u.n_courses }}</td>
+      <td>{% if u.active %}<span class="badge ok">Active</span>{% else %}<span class="badge bad">Disabled</span>{% endif %}</td>
+      <td class="right actions">
+        <a class="btn sm" href="{{ url_for('admin.user_edit', uid=u.id) }}">{{ icon('edit', 15) }}Edit</a>
+        {{ post_button(url_for('admin.user_reset', uid=u.id), 'Reset password', 'btn sm', 'key', confirm='Generate a new temporary password for ' ~ u.full_name ~ '?', csrf=csrf_token) }}
+        {{ post_button(url_for('admin.user_toggle', uid=u.id), 'Disable' if u.active else 'Enable', 'btn sm', 'power', csrf=csrf_token) }}
+        {{ post_button(url_for('admin.user_delete', uid=u.id), 'Delete', 'btn sm bad', 'trash', confirm='Delete ' ~ u.full_name ~ ' and all their submissions? This cannot be undone.', csrf=csrf_token) }}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="empty">No {{ role }}s registered yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+</section>
+{% endblock %}

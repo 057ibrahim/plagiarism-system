@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon %}
+{% set title = 'Reference Documents' %}
+{% block content %}
+<h1 class="page-title">Reference documents</h1>
+<section class="panel">
+  <h2>Add a reference document</h2>
+  <p class="muted">Model answers, textbook extracts, past papers or any source you want students' work checked against. Every submission is compared with these as well as with other students' work.</p>
+  <form method="post" action="{{ url_for('refs.add') }}" enctype="multipart/form-data" class="inline-form">
+    <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+    <label class="grow">Title<input name="title" required placeholder="Model answer, Assignment 3"></label>
+    <label>Applies to
+      <select name="course_id">
+        {% if g.user.role == 'admin' %}<option value="">All courses</option>{% endif %}
+        {% for c in courses %}<option value="{{ c.id }}">{{ c.code }} · {{ c.title }}</option>{% endfor %}
+      </select>
+    </label>
+    <label class="grow">File<input type="file" name="file" required></label>
+    <button class="btn primary" type="submit">{{ icon('plus', 15) }}Add reference</button>
+  </form>
+</section>
+<section class="panel">
+<div class="table-wrap">
+<table class="data">
+  <thead><tr><th>Title</th><th>Applies to</th><th>File</th><th>Words</th><th>Submissions matched</th><th class="right">Actions</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td><strong>{{ r.title }}</strong><br><span class="muted">{{ r.created_at|dt }}</span></td>
+      <td>{{ r.course_code or 'All courses' }}</td>
+      <td class="file">{{ r.filename }}</td>
+      <td>{{ r.token_count }}</td>
+      <td>{{ r.n_hits }}</td>
+      <td class="right actions">
+        <a class="btn sm" href="{{ url_for('refs.download', rid=r.id) }}">{{ icon('download', 15) }}</a>
+        {% if can_manage(r) %}
+        <form method="post" action="{{ url_for('refs.delete', rid=r.id) }}" class="inline" data-confirm="Remove this reference document?">
+          <input type="hidden" name="_csrf" value="{{ csrf_token }}"><button class="btn sm bad" type="submit">{{ icon('trash', 15) }}Remove</button>
+        </form>{% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="empty">No reference documents yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+</section>
+{% endblock %}
